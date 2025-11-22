@@ -1,0 +1,37 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+# ----------------------
+# STAGE 1: Setup + Train
+# ----------------------
+- stage: TrainModel
+  displayName: "Train Machine Learning Model"
+  jobs:
+  - job: TrainJob
+    displayName: "Training Job"
+    steps:
+
+    - task: UsePythonVersion@0
+      displayName: "Use Python 3.10"
+      inputs:
+        versionSpec: '3.10'
+
+    - script: |
+        python --version
+        pip install -r requirements.txt
+      displayName: "Install Python Dependencies"
+
+    - script: |
+        python train.py
+      displayName: "Run Training Script"
+
+    - task: PublishBuildArtifacts@1
+      displayName: "Publish Trained Model"
+      inputs:
+        PathtoPublish: 'model/'
+        ArtifactName: 'trained-model'
+        publishLocation: 'Container'
